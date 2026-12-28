@@ -1,0 +1,82 @@
+diff --git a/src/main/java/raknetlib/client/RakNetClient.java b/src/main/java/raknetlib/client/RakNetClient.java
+index 81b82a8..ef7c5d1 100644
+--- a/src/main/java/raknetlib/client/RakNetClient.java
++++ b/src/main/java/raknetlib/client/RakNetClient.java
+@@ -53,6 +53,7 @@ public class RakNetClient {
+     private volatile int protocolVersion = RakNet.PROTOCOL;
+     private volatile GameBatch gameBatch = GameBatch.shared();
+     private long serverGuid;
++    private Integer cookie;
+     private long lastAttempt, lastPacket, startTime;
+     private int attempt;
+     private volatile int ping = -1;
+@@ -195,7 +196,9 @@ public class RakNetClient {
+     }
+ 
+     private void sendRequest2() {
+-        raw(new OpenConnectionRequest2(server, mtu, guid).encode());
++        OpenConnectionRequest2 request = new OpenConnectionRequest2(server, mtu, guid);
++        request.cookie = cookie;
++        raw(request.encode());
+     }
+ 
+     private void sendConnectionRequest() {
+@@ -207,6 +210,7 @@ public class RakNetClient {
+         if (id == OpenConnectionReply1.ID && state == REQ1) {
+             OpenConnectionReply1 reply = OpenConnectionReply1.from(d);
+             serverGuid = reply.serverId;
++            cookie = reply.security ? reply.cookie : null;
+             mtu = RakNet.clampMtu(reply.mtu);
+             state = REQ2;
+             lastAttempt = RakNet.nowMs();
+diff --git a/src/main/java/raknetlib/packet/OpenConnectionReply1.java b/src/main/java/raknetlib/packet/OpenConnectionReply1.java
+index 0bf594a..8c821db 100644
+--- a/src/main/java/raknetlib/packet/OpenConnectionReply1.java
++++ b/src/main/java/raknetlib/packet/OpenConnectionReply1.java
+@@ -10,6 +10,7 @@ public final class OpenConnectionReply1 extends Packet {
+ 
+     public long serverId;
+     public boolean security;
++    public int cookie;
+     public int mtu;
+ 
+     public OpenConnectionReply1() { }
+@@ -20,13 +21,16 @@ public final class OpenConnectionReply1 extends Packet {
+ 
+     @Override protected void write(BinaryStream o) {
+         writeMagic(o);
+-        o.putLong(serverId).putByte(security ? 1 : 0).putShort(mtu);
++        o.putLong(serverId).putByte(security ? 1 : 0);
++        if (security) o.putInt(cookie);
++        o.putShort(mtu);
+     }
+ 
+     @Override protected void read(BinaryStream in) {
+         readMagic(in);
+         serverId = in.getLong();
+         security = in.getByte() != 0;
++        cookie = security ? in.getInt() : 0;
+         mtu = in.getShort() & 0xffff;
+     }
+ 
+diff --git a/src/main/java/raknetlib/packet/OpenConnectionRequest2.java b/src/main/java/raknetlib/packet/OpenConnectionRequest2.java
+index 9f27a72..55035f8 100644
+--- a/src/main/java/raknetlib/packet/OpenConnectionRequest2.java
++++ b/src/main/java/raknetlib/packet/OpenConnectionRequest2.java
+@@ -12,6 +12,7 @@ public final class OpenConnectionRequest2 extends Packet {
+     public InetSocketAddress serverAddress;
+     public int mtu;
+     public long clientGuid;
++    public Integer cookie;
+ 
+     public OpenConnectionRequest2() { }
+ 
+@@ -23,6 +24,8 @@ public final class OpenConnectionRequest2 extends Packet {
+ 
+     @Override protected void write(BinaryStream o) {
+         writeMagic(o);
++        // Return the server's cookie when requested, including a zero-valued cookie.
++        if (cookie != null) o.putInt(cookie).putByte(0);
+         o.putAddress(serverAddress.getAddress(), serverAddress.getPort()).putShort(mtu).putLong(clientGuid);
+     }
+ 

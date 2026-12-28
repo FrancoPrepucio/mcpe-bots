@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101416">
+  <title>MCPE Bots · Panel local</title>
+  <link rel="stylesheet" href="/panel.css">
+  <script defer src="/panel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+          <rect width="32" height="32" fill="#b5f687" rx="8"/>
+          <path fill="#132118" d="M14 5h4v5h6v3h3v9h-3v3H8v-3H5v-9h3v-3h6z"/>
+          <path fill="#b5f687" d="M10 15h4v5h-4zm8 0h4v5h-4z"/>
+        </svg>
+        MCPE <b>Bots</b>
+      </div>
+      <span id="online" class="badge">Conectando</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Panel de bots</h1>
+    <div class="choices" role="group" aria-label="Destino">
+      <button type="button" data-mode="minecraft" aria-pressed="true">
+        <svg viewBox="0 0 56 56" aria-hidden="true">
+          <path fill="#578751" d="m4 15 24 12v25L4 40z"/>
+          <path fill="#375e45" d="M28 27 52 15v25L28 52z"/>
+          <path fill="#b5f687" d="M4 15 28 3l24 12-24 12z"/>
+          <path fill="#88d760" d="m4 15 24 12v10l-6-3v4l-6-3v-8L4 21z"/>
+          <path fill="#679d4e" d="M28 27 52 15v10l-6 3v-4l-6 3v8l-6 3v-6l-6 3z"/>
+          <path fill="#83ce64" d="m16 13 6-3 6 3-6 3zm12 6 6-3 6 3-6 3z"/>
+        </svg>
+        <span>Minecraft<small>MCPE 0.15.10</small></span><i></i>
+      </button>
+      <button type="button" data-mode="web" aria-pressed="false">
+        <svg viewBox="0 0 56 56" aria-hidden="true" fill="none">
+          <circle cx="27" cy="27" r="22" fill="#213e56" stroke="#87caff" stroke-width="3"/>
+          <g stroke="#87caff" stroke-width="2.5">
+            <ellipse cx="27" cy="27" rx="10" ry="22"/><path d="M5 27h44M9 15q18 8 36 0M9 39q18-8 36 0"/>
+          </g>
+          <path fill="#d4eeff" stroke="#172126" stroke-width="2" d="m31 28 22 9-10 3-5 11z"/>
+        </svg>
+        <span>Página web<small>HTTP y HTTPS</small></span><i></i>
+      </button>
+    </div>
+    <div class="layout">
+      <form id="settings" class="box">
+        <h2>Configuración</h2>
+        <div class="row targetLabel">
+          <label for="target" id="destination">Servidor y puerto UDP</label>
+          <button type="button" id="edit" hidden>Cambiar objetivo</button>
+        </div>
+        <input id="target" required spellcheck="false" autocomplete="off" autocapitalize="none" maxlength="1800" value="OasisMC.ddns.net:19134">
+        <div id="webOptions" hidden>
+          <label class="check"><input id="monitor" type="checkbox"> Seguimiento cada 5 minutos</label>
+          <p id="monitorInfo" hidden>Una visita por comprobación. Si la red falla, aumenta la espera. Los bloqueos del sitio detienen el seguimiento.</p>
+        </div>
+        <div class="row" id="amountRow">
+          <label for="count" id="amount">Cantidad de bots</label>
+          <div class="stepper">
+            <button type="button" id="minus" aria-label="Quitar uno">−</button>
+            <input type="number" id="count" inputmode="numeric" required min="1" max="7" value="7">
+            <button type="button" id="plus" aria-label="Añadir uno">+</button>
+          </div>
+        </div>
+        <div id="gameOptions">
+          <fieldset>
+            <legend>Movimiento</legend>
+            <div class="segments">
+              <button type="button" data-move="quieto" aria-pressed="true">Quieto</button>
+              <button type="button" data-move="caminar" aria-pressed="false">Caminar</button>
+              <button type="button" data-move="girar" aria-pressed="false">Girar</button>
+            </div>
+          </fieldset>
+          <details>
+            <summary>Compatibilidad</summary>
+            <label class="check"><input type="checkbox" id="channel"> Usar canal de juego separado</label>
+            <p>Prueba esta opción si RakNet conecta pero la partida no empieza. En OasisMC déjala desactivada.</p>
+          </details>
+        </div>
+        <p id="webInfo" hidden>Una visita por bot, con 1,5 segundos de pausa. Se lee el estado HTTP y el título del HTML sin ejecutar JavaScript.</p>
+        <div id="error" role="alert" hidden></div>
+        <button type="submit" id="start" class="primary" disabled>Iniciar sesión</button>
+        <button type="button" id="stop" class="primary" hidden>Detener sesión</button>
+      </form>
+      <section class="box activity">
+        <div class="row"><h2>Actividad</h2><span class="badge" id="phase" role="status">En espera</span></div>
+        <div class="metrics">
+          <div><strong id="ok">0</strong><small id="okText">En el mundo</small></div>
+          <div><strong id="pending">0</strong><small id="pendingText">Pendientes</small></div>
+          <div><strong id="failed">0</strong><small id="failedText">Cerrados</small></div>
+        </div>
+        <small id="next" hidden></small>
+        <div class="terminal">
+          <div class="terminalBar"><span>Registro</span><button type="button" id="copy" disabled>Copiar</button></div>
+          <pre id="events" role="log" aria-live="off" tabindex="0">Esperando la primera sesión…</pre>
+        </div>
+      </section>
+    </div>
+    <footer>Solo en este dispositivo <span>Usa servidores y páginas con permiso para hacer pruebas.</span></footer>
+  </main>
+</body>
+</html>
